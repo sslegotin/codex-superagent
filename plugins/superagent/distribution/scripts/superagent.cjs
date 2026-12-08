@@ -2,7 +2,8 @@
 'use strict';
 const { snapshot, start, prepare, layout } = require('../lib/jobs.cjs');
 const { act } = require('../lib/agent.cjs');
-const { board, render, metrics } = require('../lib/board.cjs');
+const { board, metrics } = require('../lib/board.cjs');
+const { frame, watchBoard } = require('../lib/board-view.cjs');
 const { merge, waive, exclude, delivery, returnTicket, sync } = require('../lib/actions.cjs');
 const { reconcile, retry, unlock } = require('../lib/reconcile.cjs');
 const { round, investigate, replace } = require('../lib/watchdog.cjs');
@@ -55,17 +56,16 @@ async function main([command, name, id, role, ...rest]) {
       return snapshot(cwd, name);
     case 'metrics':
       return metrics(cwd, name);
-    case 'board':
-      if (id === '--watch') {
-        const draw = () =>
-          process.stdout.write(
-            (process.stdout.isTTY ? '\x1b[2J\x1b[H' : '') + render(board(cwd, name)) + '\n'
-          );
-        draw();
-        setInterval(draw, 3000);
-        return;
-      }
-      return render(board(cwd, name));
+    case 'board': {
+      const draw = (options) => frame(board(cwd, name), {
+        name,
+        width: process.stdout.columns || 90,
+        color: Boolean(process.stdout.isTTY && process.env.TERM !== 'dumb' && !process.env.NO_COLOR),
+        ...options
+      });
+      if (id === '--watch') return watchBoard(draw);
+      return draw().text;
+    }
     case 'watchdog':
       return id === '--investigate' ? investigate(cwd, name) : round(cwd, name);
     case 'replace':

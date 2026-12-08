@@ -22,7 +22,7 @@ To inspect progress from another terminal in the same project:
 node .superagent/scripts/superagent.cjs board text-tools --watch
 ```
 
-The board refreshes every three seconds. It shows the active role for each ticket, dependency waits, and alerts from the most recent watchdog round. Ten minutes without a new agent event triggers a quiet alert. An off-track alert names a changed path matching a ticket’s `Do not touch` rule. The router runs `watchdog text-tools` during active waits. You can also run that command for a fresh scan.
+The live board refreshes every three seconds. It shows batch completion and groups tickets by what needs attention, which agents are working, what can run next, and what is waiting or finished. Use ↑/↓ or Page Up/Page Down to scroll and Q to quit. Redirected snapshots are plain text. Set `NO_COLOR=1` for a monochrome terminal. Ten minutes without a new agent event triggers a quiet alert. An off-track alert names a changed path matching a ticket’s `Do not touch` rule. The router runs `watchdog text-tools` during active waits. You can also run that command for a fresh scan.
 
 ## How work moves through Git
 
