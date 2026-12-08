@@ -2,10 +2,13 @@
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 
-async function runSession({ cwd, prompt, session, readOnly, onSession, onSpawn, onActivity }) {
+async function runSession({ cwd, prompt, session, model, readOnly, onSession, onSpawn, onActivity }) {
   const args = ['exec', '-C', cwd, '-s', readOnly ? 'read-only' : 'workspace-write'];
-  if (session) args.push('resume', '--json', session, '-');
-  else args.push('--json', '-');
+  if (session) args.push('resume');
+  if (model) args.push('--model', model);
+  args.push('--json');
+  if (session) args.push(session);
+  args.push('-');
   const child = spawn('codex', args, { cwd, stdio: ['pipe', 'pipe', 'inherit'] });
   const completion = new Promise((resolve, reject) => {
     child.once('error', reject);

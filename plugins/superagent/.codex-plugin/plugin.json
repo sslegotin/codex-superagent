@@ -1,6 +1,6 @@
 {
   "name": "superagent",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Set up and upgrade the Superagent ticket and router workflow in a Git project.",
   "author": { "name": "Sergey Legotin" },
   "repository": "https://github.com/sslegotin/codex-superagent",

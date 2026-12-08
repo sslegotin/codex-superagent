@@ -105,6 +105,9 @@ async function act(cwd, name, id, role, note = '', runner = runSession) {
   try {
     const result = await runner({
       cwd: dir,
+      model: role === 'worker' && j.mode === 'team'
+        ? s.config.models?.teamLead ?? s.config.models?.worker
+        : s.config.models?.[role],
       prompt: promptFor(role, s, j, note),
       session: resumed,
       readOnly: ['reviewer', 'checker'].includes(role),

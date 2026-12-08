@@ -51,6 +51,7 @@ async function investigate(cwd, name) {
   const role = fs.readFileSync(path.join(__dirname, '..', 'roles', 'watchdog.md'), 'utf8');
   const result = await runSession({
     cwd: s.root,
+    model: s.config.models?.watchdog,
     readOnly: true,
     prompt: role + '\n' + JSON.stringify({ alerts: s.alerts, jobs: s.jobs }),
     onSession: () => {},

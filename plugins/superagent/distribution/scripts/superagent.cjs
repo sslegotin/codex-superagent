@@ -2,13 +2,17 @@
 'use strict';
 const { snapshot, start, prepare, layout } = require('../lib/jobs.cjs');
 const { act } = require('../lib/agent.cjs');
-const { board, render, metrics } = require('../lib/board.cjs');
+const { board, metrics } = require('../lib/board.cjs');
+const { frame, watchBoard } = require('../lib/board-view.cjs');
 const { merge, waive, exclude, delivery, returnTicket, sync } = require('../lib/actions.cjs');
 const { reconcile, retry, unlock } = require('../lib/reconcile.cjs');
 const { round, investigate, replace } = require('../lib/watchdog.cjs');
 const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const { validateModels } = require('../lib/models.cjs');
 
 const help = `superagent commands (run from the installed project)
+  router                               open interactive Codex with the project's router model
   run BATCH                            open or resume an explicitly requested batch
   status BATCH                         inspect the durable journal
   metrics BATCH                        show measured role durations and landing counts
@@ -29,6 +33,17 @@ const help = `superagent commands (run from the installed project)
 async function main([command, name, id, role, ...rest]) {
   const cwd = process.cwd();
   if (!command || ['help', '--help', '-h'].includes(command)) return help;
+  if (command === 'router') {
+    if (name) throw Error('Usage: superagent router');
+    const { models } = JSON.parse(fs.readFileSync('.superagent/project.json', 'utf8'));
+    validateModels(models);
+    const args = models?.router ? ['--model', models.router] : [];
+    args.push('Use $router. Wait for my batch instructions.');
+    const child = spawnSync('codex', args, { cwd, stdio: 'inherit' });
+    if (child.error) throw child.error;
+    if (child.status !== 0) throw Error('Router exited with ' + (child.signal || child.status));
+    return;
+  }
   if (!name) throw Error(help);
   if (command === 'run') return start(cwd, name);
   if (command === 'unlock') {
@@ -41,17 +56,16 @@ async function main([command, name, id, role, ...rest]) {
       return snapshot(cwd, name);
     case 'metrics':
       return metrics(cwd, name);
-    case 'board':
-      if (id === '--watch') {
-        const draw = () =>
-          process.stdout.write(
-            (process.stdout.isTTY ? '\x1b[2J\x1b[H' : '') + render(board(cwd, name)) + '\n'
-          );
-        draw();
-        setInterval(draw, 3000);
-        return;
-      }
-      return render(board(cwd, name));
+    case 'board': {
+      const draw = (options) => frame(board(cwd, name), {
+        name,
+        width: process.stdout.columns || 90,
+        color: Boolean(process.stdout.isTTY && process.env.TERM !== 'dumb' && !process.env.NO_COLOR),
+        ...options
+      });
+      if (id === '--watch') return watchBoard(draw);
+      return draw().text;
+    }
     case 'watchdog':
       return id === '--investigate' ? investigate(cwd, name) : round(cwd, name);
     case 'replace':

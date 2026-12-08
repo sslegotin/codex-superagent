@@ -23,27 +23,12 @@ function board(cwd, name, now = Date.now()) {
       status: j?.status || (wait.length ? 'waiting' : 'ready'),
       wait,
       role,
+      started: j?.active?.started,
       attempt: j?.attempt || 0,
       turns: s.events.filter((e) => e.id === t.id && e.session && e.status).length,
       alerts
     };
   });
-}
-function render(rows) {
-  return [
-    'Ticket  Status       Agent       Turns  Title',
-    ...rows.map((r) =>
-      [
-        r.id.padEnd(7),
-        r.status.padEnd(12),
-        r.role.padEnd(11),
-        String(r.turns).padEnd(6),
-        r.title,
-        r.wait.length ? ' (waits for ' + r.wait.join(', ') + ')' : '',
-        r.alerts.length ? ' — ' + r.alerts.join(', ') : ''
-      ].join('')
-    )
-  ].join('\n');
 }
 function metrics(cwd, name) {
   const run = snapshot(cwd, name);
@@ -60,5 +45,8 @@ function metrics(cwd, name) {
     landings: run.events.filter((e) => e.role === 'merge').length,
     waivers: run.events.filter((e) => e.role === 'waiver').length
   };
+}
+function render(rows, options) {
+  return require('./board-view.cjs').frame(rows, options).text;
 }
 module.exports = { board, render, metrics };
