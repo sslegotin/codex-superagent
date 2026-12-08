@@ -5,6 +5,7 @@ const fs = require('node:fs'),
 const { randomUUID } = require('node:crypto');
 const { git, revision, clean } = require('./git.cjs');
 const { selectBatch } = require('./batch.cjs');
+const { validateModels } = require('./models.cjs');
 
 function layout(cwd, name) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) throw Error('Invalid batch name');
@@ -75,6 +76,7 @@ function start(cwd, name) {
       const base = revision(root, 'HEAD');
       const tickets = selectBatch(git(root, 'show', base + ':specs/tickets/BOARD.md'), name);
       const config = JSON.parse(git(root, 'show', base + ':.superagent/project.json'));
+      validateModels(config.models);
       if (
         !Number.isSafeInteger(config.maxWorkers) ||
         config.maxWorkers < 1 ||

@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
+const { validateModels } = require('./models.cjs');
 
 const manifestPath = '.superagent/manifest.json';
 const configPath = '.superagent/project.json';
@@ -103,6 +104,7 @@ function projectConfig(target, supplied) {
   if (!existing && !supplied) throw Error('Supply approved project settings with --config FILE');
   const data = existing ?? fs.readFileSync(supplied);
   const config = JSON.parse(data);
+  validateModels(config?.models);
   if (
     !Array.isArray(config?.checks) ||
     !config.checks.length ||

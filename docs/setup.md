@@ -41,6 +41,29 @@ node "$distribution/scripts/setup.cjs" verify "$target"
 
 The installer copies the approved settings to `.superagent/project.json`. Edit that file directly when project settings change. The runtime entry point is `.superagent/scripts/superagent.cjs`. Libraries, role prompts, license and attribution live under `.superagent/`. Repository skills and the ticket templates live under `.agents/skills/`. Stage the installed runtime, skills, manifest and project settings together when recording the installation in the target project's Git history.
 
+## Model selection
+
+Add an optional `models` object to `.superagent/project.json`. For example:
+
+```json
+{
+  "router": "gpt-6.2-sol",
+  "teamLead": "gpt-6.2-astra",
+  "worker": "gpt-6.2-sol",
+  "tester": "gpt-6.2-sol",
+  "reviewer": "gpt-6.2-astra",
+  "checker": "gpt-6.2-sol",
+  "reproducer": "gpt-6.2-astra",
+  "watchdog": "gpt-6.2-sol"
+}
+```
+
+This split is a starting point for projects with well-specified tickets. Sol handles routine coordination, implementation and testing. Astra handles interface decisions, independent review and diagnosis of regressions. Adjust the split to the project’s workload.
+
+Use model IDs available to your Codex account. Omitted roles use the CLI default. A team lead falls back to the worker setting. Native subagents spawned by a team lead follow Codex subagent settings. The watchdog model runs only for an investigation. Git handles merges directly.
+
+From the project root, run `node .superagent/scripts/superagent.cjs router` to start an interactive router with its configured model, then give it the batch name when ready. Invoking `$router` inside an existing session uses that session’s active model. Commit project settings before starting a batch. The batch pins those settings and reuses the selected model when a worker resumes.
+
 ## Upgrading
 
 Refresh the Git marketplace with `codex plugin marketplace upgrade codex-superagent` and install the updated plugin version with `codex plugin add superagent@codex-superagent`. In each project you want to upgrade, start a fresh session and ask the plugin to upgrade Superagent. Review and commit that project's changes. For installations from source, run `install` and `verify` from the new distribution.

@@ -23,7 +23,7 @@ function reviewToken(output) {
 function environment(t) {
   const dist = fixture(t),
     target = fixture(t);
-  for (const file of ['lib/manifest.cjs', 'scripts/setup.cjs']) {
+  for (const file of ['lib/manifest.cjs', 'lib/models.cjs', 'scripts/setup.cjs']) {
     const src = path.join(__dirname, '../plugins/superagent/distribution', file);
     if (fs.existsSync(src)) write(dist, file, fs.readFileSync(src));
   }

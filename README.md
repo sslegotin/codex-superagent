@@ -13,7 +13,7 @@ codex plugin add superagent@codex-superagent
 
 1. Open the Git project you want to configure in a fresh Codex session and ask **“Use $superagent:setup to configure this repository.”** Setup discovers check commands and asks about the worker limit and port/data isolation. Commit the installed files in the target project. The router needs at least one commit with approved inputs. [Installation and upgrades](docs/setup.md)
 2. Open the project in Codex and invoke `$write-tickets`. Describe the feature, review the requirements and checks, then ask to mark the batch ready. The writer commits the approved inputs. You can close this session.
-3. From the target project's base checkout, start a fresh `codex` terminal session. Say **“Use $router to run batch text-tools”**, substituting the approved batch name. The router checks dependencies and dispatches the eligible tickets. An inspection or a ready status alone leaves a batch idle.
+3. From the target project's base checkout, run `node .superagent/scripts/superagent.cjs router` to open a fresh Codex terminal session using the project’s optional router model. Say **“Use $router to run batch text-tools”**, substituting the approved batch name. The router checks dependencies and dispatches the eligible tickets. An inspection or a ready status alone leaves a batch idle.
 4. The router sends failed checks back to the same worker and tests the corrected revision again. Answer any questions about blocked requirements or checks that could not run. Once the batch settles, choose a local merge or a Git push and browser PR creation link.
 
 To inspect progress from another terminal in the same project:

@@ -7,8 +7,11 @@ const { merge, waive, exclude, delivery, returnTicket, sync } = require('../lib/
 const { reconcile, retry, unlock } = require('../lib/reconcile.cjs');
 const { round, investigate, replace } = require('../lib/watchdog.cjs');
 const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const { validateModels } = require('../lib/models.cjs');
 
 const help = `superagent commands (run from the installed project)
+  router                               open interactive Codex with the project's router model
   run BATCH                            open or resume an explicitly requested batch
   status BATCH                         inspect the durable journal
   metrics BATCH                        show measured role durations and landing counts
@@ -29,6 +32,17 @@ const help = `superagent commands (run from the installed project)
 async function main([command, name, id, role, ...rest]) {
   const cwd = process.cwd();
   if (!command || ['help', '--help', '-h'].includes(command)) return help;
+  if (command === 'router') {
+    if (name) throw Error('Usage: superagent router');
+    const { models } = JSON.parse(fs.readFileSync('.superagent/project.json', 'utf8'));
+    validateModels(models);
+    const args = models?.router ? ['--model', models.router] : [];
+    args.push('Use $router. Wait for my batch instructions.');
+    const child = spawnSync('codex', args, { cwd, stdio: 'inherit' });
+    if (child.error) throw child.error;
+    if (child.status !== 0) throw Error('Router exited with ' + (child.signal || child.status));
+    return;
+  }
   if (!name) throw Error(help);
   if (command === 'run') return start(cwd, name);
   if (command === 'unlock') {
